@@ -1,12 +1,28 @@
 
-# Playwright
 node_modules/
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
-/playwright/.auth/
+
 .env
 .env.*
 !.env.example
+
+
+.auth/
+playwright/.auth/
+
+
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+
+allure-results/
+allure-report/
+
+downloads/
+allure-report.zip
+
+
+jenkins.war
+
 .DS_Store

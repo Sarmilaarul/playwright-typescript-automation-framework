@@ -1,0 +1,141 @@
+import { expect } from '@playwright/test';
+import { test } from '../../Fixtures/baseTest';
+import { readExcel } from '../../Utils/excelutils';
+import { orderTestData } from '../../test-data/orderTestData';
+import * as fs from 'fs';
+
+let expproductName ="Blue Top";
+let expPrice= "Rs. 500";
+let productsArray =["Blue Top","Men Tshirt"];
+interface ProductTestData {
+    productName: string;
+}
+const testdata = readExcel("productdata.xlsx","Products") as ProductTestData[];
+
+test("TC:5-Verify subtotal and total for one product",async({productspage,cartpage,costsummarypage,cartCleanup })=>{
+await productspage.gotoproductsPage();
+const productDetails =await productspage.productFind(expproductName);
+if (!productDetails) {
+throw new Error("Product details not found for Blue Top");
+}
+await productspage.addtoCart(productDetails.card);
+await productspage.gotoCartpage();
+await cartpage.checkout();
+const product = await cartpage.getbyProductname(expproductName);
+const costText =(await costsummarypage.priceCheck(product));
+const quantityText = await (await costsummarypage.quantitycheck(product)).textContent();
+const cartprice = Number(costText?.split(" ")[1]) * Number(quantityText);
+const totalprice = await costsummarypage.totalPrice();
+const finaltotalprice = Number(totalprice?.split(" ")[1]);
+await expect(finaltotalprice).toBe(cartprice);
+console.log(finaltotalprice);
+})
+
+test("TC:6 -Verify total for multiple products",async({productspage,cartpage,costsummarypage,cartCleanup })=>{
+    let sum=0;
+for (const data of testdata) {
+        await productspage.gotoproductsPage();
+        const productDetails = await productspage.productFind(data.productName);
+        if (!productDetails) {
+            throw new Error(`Product details not found for ${data.productName}`);
+        }
+        await expect(productDetails.productName).toBe(data.productName);
+        await productspage.addtoCart(productDetails.card);
+        await productspage.gotoCartpage();
+        await cartpage.checkout();
+        const product = await cartpage.getbyProductname(data.productName);
+        await expect(product).toBeVisible();
+        const productPrice = await costsummarypage.priceCheck(product);
+        const numericPrice = Number(productPrice?.replace(/\D/g, ""));
+
+       const quantityText = await (await costsummarypage.quantitycheck(product)).innerText();
+       const quantity = Number(quantityText.trim());
+
+       const allproductPrice = numericPrice;
+       sum += allproductPrice;
+        
+    }
+    const total = await costsummarypage.totalPrice();
+
+    const expectedTotal = Number(total?.replace("Rs.", "").replace(/,/g, "").trim());
+
+await expect(sum, "Total price validation passed").toBe(expectedTotal);
+    
+})
+
+test("TC:7-Remove one item from a multi-item cart",async({productspage,cartpage,costsummarypage,cartCleanup })=>{
+    let sum=0;
+    await productspage.gotoproductsPage();
+for (const data of testdata) {
+        const productDetails = await productspage.productFind(data.productName);
+        if (!productDetails) {
+            throw new Error(`Product details not found for ${data.productName}`);
+        }
+        await expect(productDetails.productName).toBe(data.productName);
+        await productspage.addtoCart(productDetails.card);
+
+    }
+
+    await productspage.gotoCartpage();
+    const product = await cartpage.getbyProductname(expproductName);
+    await cartpage.deleteProduct(product);
+    await expect(product).toBeHidden();
+    console.log(expproductName+" deleted successfully");
+    await cartpage.checkout();
+    for(const data of testdata){
+
+        if (data.productName === 'Blue Top') {
+        continue;
+    }
+        const product = await cartpage.getbyProductname(data.productName);
+     const productPrice =  await costsummarypage.priceCheck(product);
+        const allproductPrice = (Number(productPrice?.replace(/[^\d.]/g, '')));
+        sum +=allproductPrice;
+    }
+     const total = await costsummarypage.totalPrice();
+
+    const expectedTotal = Number(total?.replace(/[^\d.]/g, ''));
+
+       await expect(sum).toBe(expectedTotal);
+       console.log("Total price validation passed");
+})
+
+test("TC:8-Verify empty cart state",async({productspage,cartpage})=>{
+await productspage.gotoproductsPage();
+const productDetails=await productspage.productFind(expproductName);
+if (!productDetails) {
+throw new Error("Product details not found for Blue Top");
+}
+
+await productspage.addtoCart(productDetails.card);
+await productspage.gotoCartpage();
+const product=await cartpage.getbyProductname(expproductName);
+await cartpage.deleteProduct(product);
+console.log("Product is deleted successfully");
+await expect( await cartpage.emptyCart()).toContain("Cart is empty!");
+const cartDetails = await cartpage.cartCheck();
+await expect(cartDetails.name).toHaveCount(0);
+console.log(await cartpage.emptyCart());
+})
+
+test("TC:9=Verify cart after page refresh",async({page,productspage,cartpage,cartCleanup })=>{
+    await productspage.gotoproductsPage();
+const productDetails =await productspage.productFind(expproductName);
+if (!productDetails) {
+throw new Error("Product details not found for Blue Top");
+}
+await productspage.addtoCart(productDetails.card);
+await productspage.gotoCartpage();
+await page.reload();
+const cartDetails=await cartpage.cartCheck();
+const cartQuantity =  cartDetails.quantity;
+    await expect(cartQuantity).toBeVisible();
+    await expect(cartQuantity).toHaveText("1");
+const cartprice = cartDetails.price;
+    await expect(cartprice).toBeVisible();
+    await expect(cartprice).toContainText(expPrice);
+const productName = cartDetails.name;
+    await expect(productName).toBeVisible();
+    await expect(productName).toContainText(expproductName);
+})
+

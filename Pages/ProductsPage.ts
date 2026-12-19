@@ -5,15 +5,20 @@ export class ProductsPage {
 
     products: Locator;
     page: Page; 
+    viewProduct:Locator;
+    cartPage:Locator;
 
     constructor(page: Page) {
 
         this.page = page; 
+        this.products = page.locator("//div[@class='overlay-content']/p");
+        this.viewProduct = page.getByRole('link',{name:"View Product"});
+        this.cartPage = page.getByRole('link',{name:" Cart"});
 
-        this.products = page.locator(
-            "//div[@class='overlay-content']/p"
-        );
+    }
 
+    async gotoproductsPage(){
+    await this.page.goto("https://automationexercise.com/products");
     }
 
     async productFind(productName: string) {
@@ -34,27 +39,54 @@ export class ProductsPage {
                 productFound = true; 
 
                 const card = this.products.nth(i).locator(
-                    "xpath=ancestor::div[contains(@class,'product-image-wrapper')]"
-                );
-
-                await card.locator(
-                    "xpath=.//a[normalize-space()='Add to cart']"
-                ).first().click();
-
+                    "xpath=ancestor::div[contains(@class,'product-image-wrapper')]" );
+                const price = await card.getByText("Rs").first().innerText();
+                console.log("The price is ="+price);
+                return {card,price,productName};
+               
                 
-                const modal = this.page.locator("#cartModal");
-            await modal.waitFor({ state: "visible" });
-
-            await modal.getByRole("button", {
-                name: "Continue Shopping"
-            }).click();
-                break; 
             }
+            
         }
-
-        
-        if (!productFound) {
+       if (!productFound) {
             throw new Error(`Product not found: ${productName}`);
         }
     }
+
+async addtoCart(card: Locator) {
+
+    const modal = this.page.locator("#cartModal");
+
+    await card.locator(
+        "xpath=.//a[normalize-space()='Add to cart']"
+    ).first().click();
+
+    // Wait for the confirmation modal
+    await modal.waitFor({
+        state: "visible",
+        timeout: 10000
+    });
+
+    
+    const continueButton = modal.getByRole("button", {
+        name: "Continue Shopping"
+    });
+
+    await continueButton.click();
+
+    
+    await modal.waitFor({
+        state: "hidden",
+        timeout: 10000
+    });
+}
+    
+     async gotoviewProductpage(card:Locator){
+       await card.getByRole('link',{name:"View Product"}).click();
+     }
+    
+    async gotoCartpage(){
+    await this.cartPage.click();
+}
+
 }

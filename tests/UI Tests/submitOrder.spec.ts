@@ -1,9 +1,8 @@
 
-import { test } from '../Fixtures/baseTest';
+import { test } from '../../Fixtures/baseTest';
 import { expect } from '@playwright/test';
-import { orderTestData } from './test-data/orderTestData';
-import logindata from '../tests/test-data/logindata.json';
-import { readExcel } from '../Utils/excelutils';
+import { orderTestData } from '../../test-data/orderTestData';
+import { readExcel } from '../../Utils/excelutils';
 
 
 interface Product {
@@ -40,7 +39,7 @@ test('SubmitOrder', async ({
 
     await page.goto('/');
 
-    await loginpage.gotoLoginpage(email, password);
+    await loginpage.loginDetails(email, password);
 
     await expect(
         page.getByText('Your email or password is incorrect!'),

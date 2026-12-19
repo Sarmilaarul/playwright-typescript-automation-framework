@@ -1,5 +1,12 @@
 import { Page, Locator } from "@playwright/test";
-import type { PaymentDetails } from "../tests/test-data/orderTestData";
+
+type PaymentDetails = {
+    nameOnCard: string;
+    cardNumber: string;
+    cvc: string;
+    expiryMonth: string;
+    expiryYear: string;
+};
 
 export class paymentPage{
 
@@ -26,6 +33,9 @@ export class paymentPage{
         await this.cvc.fill(details.cvc);
         await this.month.fill(details.expiryMonth);
         await this.year.fill(details.expiryYear);
+    }
+
+    async completePayment(){
         await this.payButton.click();
     }
 }

@@ -3,11 +3,21 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {
+  "scripts": 
+  {
     "test": "playwright test",
-    "test:headed": "playwright test --headed",
-      "test:list": "playwright test --list",
-    "report": "playwright show-report"
+  "test:headed": "playwright test --headed",
+  "test:list": "playwright test --list",
+
+  "test:ui-chrome": "playwright test --project=\"UI Tests\"",
+  "test:ui-firefox": "playwright test --project=firefox",
+  "test:ui-webkit": "playwright test --project=webkit",
+
+  "test:api": "playwright test --project=\"API Tests\"",
+
+  "report": "playwright show-report",
+  "allure:generate": "allure generate ./allure-results --clean",
+  "allure:open": "allure open ./allure-report"
   },
   "keywords": [],
   "author": "",
@@ -15,7 +25,10 @@
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.64.1",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.12",
+    "allure": "^3.34.1",
+    "allure-commandline": "^2.46.2",
+    "allure-playwright": "^3.16.0",
     "dotenv": "^18.0.9",
     "typescript": "^7.0.2"
   },

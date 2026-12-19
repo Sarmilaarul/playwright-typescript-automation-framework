@@ -1,0 +1,10 @@
+{
+  "validuser": {
+    "username": "sharmitest1@gmail.com",
+    "password": "Sharmiqa"
+  },
+  "invaliduser": {
+    "username": "sharmitest12@gmail.com",
+    "password": "WrongPassword123"
+  }
+}

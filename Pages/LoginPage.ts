@@ -1,25 +1,31 @@
-import {Page, Locator} from '@playwright/test';
 
-export class LoginPage{
-    
-     email: Locator;
-     password: Locator;
-     login: Locator
-     loginButton:Locator;
+import { Page, Locator } from '@playwright/test';
 
-     constructor(page:Page){
-        this.login = page.getByText(' Signup / Login')
+export class LoginPage {
+
+    email: Locator;
+    password: Locator;
+    login: Locator;
+    loginButton: Locator;
+    page: Page;
+
+    constructor(page: Page) {
+
+        this.page = page;
+
+        this.login = page.getByText('Signup / Login');
         this.email = page.getByPlaceholder('Email Address').first();
         this.password = page.getByPlaceholder('Password').first();
-        this.loginButton = page.getByRole('button',{ name: 'Login'});
-     }
-     
+        this.loginButton = page.getByRole('button', { name: 'Login' });
+    }
 
-async gotoLoginpage(emailaddress:string,pass:string){
-    await this.login.click();
-    await this.email.fill(emailaddress);
-    await this.password.fill(pass);
-    await this.loginButton.click();
-}
+    async gotoLoginpage() {
+        await this.page.goto('/login');
+    }
 
+    async loginDetails(emailaddress: string, password: string) {
+        await this.email.fill(emailaddress);
+        await this.password.fill(password);
+        await this.loginButton.click();
+    }
 }
