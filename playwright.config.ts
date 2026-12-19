@@ -55,7 +55,7 @@ export default defineConfig({
       testMatch: '**/APItesting/**/*.spec.ts',
     },
 
-   Firefox UI tests
+   //Firefox UI tests
    {
      name: 'firefox',
    testMatch: '**/UI Tests/**/*.spec.ts',
