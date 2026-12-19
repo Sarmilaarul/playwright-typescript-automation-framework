@@ -23,9 +23,22 @@ export class LoginPage {
         await this.page.goto('/login');
     }
 
-    async loginDetails(emailaddress: string, password: string) {
-        await this.email.fill(emailaddress);
-        await this.password.fill(password);
-        await this.loginButton.click();
+async loginDetails(emailaddress: string, password: string) {
+    await this.email.fill(emailaddress);
+    await this.password.fill(password);
+
+    await this.loginButton.click();
+
+    await this.page.waitForLoadState('domcontentloaded');
+
+    const errorMessage = this.page.getByText(
+        'Your email or password is incorrect!'
+    );
+
+    if (await errorMessage.isVisible().catch(() => false)) {
+        console.log('LOGIN FAILED: Invalid email or password');
+    } else {
+        console.log('Login submitted. Checking authentication status...');
     }
+}
 }
