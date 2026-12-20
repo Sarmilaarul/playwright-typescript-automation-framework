@@ -5,13 +5,14 @@ pipeline {
     options {
         timestamps()
         buildDiscarder(logRotator(numToKeepStr: '10'))
+        skipDefaultCheckout(true)
     }
 
     parameters {
         choice(
             name: 'TEST_SUITE',
             choices: ['regression', 'chrome', 'firefox', 'webkit', 'api'],
-            description: 'Select the Playwright test suite to execute'
+            description: 'Select the Playwright test suite'
         )
     }
 
@@ -37,44 +38,46 @@ pipeline {
 
         stage('Install Playwright Browsers') {
             steps {
-                echo 'Installing Chromium, Firefox and WebKit'
+                echo 'Installing Playwright browsers'
                 bat 'npx playwright install'
             }
         }
 
         stage('Execute Playwright Tests') {
             steps {
-                echo "Executing test suite: ${params.TEST_SUITE}"
+                script {
+                    echo "Selected test suite: ${params.TEST_SUITE}"
 
-                withCredentials([
-                    string(
-                        credentialsId: 'TEST_USER_EMAIL',
-                        variable: 'TEST_USER_EMAIL'
-                    ),
-                    string(
-                        credentialsId: 'TEST_USER_PASSWORD',
-                        variable: 'TEST_USER_PASSWORD'
-                    )
-                ]) {
-                    bat '''
-                        echo Selected Test Suite: %TEST_SUITE%
-                        echo BASE_URL: %BASE_URL%
-
-                        if "%TEST_SUITE%"=="regression" (
-                            call npx playwright test
-                        ) else if "%TEST_SUITE%"=="chrome" (
-                            call npx playwright test --project="UI Tests"
-                        ) else if "%TEST_SUITE%"=="firefox" (
-                            call npx playwright test --project=firefox
-                        ) else if "%TEST_SUITE%"=="webkit" (
-                            call npx playwright test --project=webkit
-                        ) else if "%TEST_SUITE%"=="api" (
-                            call npx playwright test --project="API Tests"
-                        ) else (
-                            echo Invalid test suite selected
-                            exit /b 1
+                    withCredentials([
+                        string(
+                            credentialsId: 'TEST_USER_EMAIL',
+                            variable: 'TEST_USER_EMAIL'
+                        ),
+                        string(
+                            credentialsId: 'TEST_USER_PASSWORD',
+                            variable: 'TEST_USER_PASSWORD'
                         )
-                    '''
+                    ]) {
+
+                        if (params.TEST_SUITE == 'regression') {
+                            bat 'npx playwright test'
+
+                        } else if (params.TEST_SUITE == 'chrome') {
+                            bat 'npx playwright test --project="UI Tests"'
+
+                        } else if (params.TEST_SUITE == 'firefox') {
+                            bat 'npx playwright test --project=firefox'
+
+                        } else if (params.TEST_SUITE == 'webkit') {
+                            bat 'npx playwright test --project=webkit'
+
+                        } else if (params.TEST_SUITE == 'api') {
+                            bat 'npx playwright test --project="API Tests"'
+
+                        } else {
+                            error "Invalid test suite: ${params.TEST_SUITE}"
+                        }
+                    }
                 }
             }
         }
@@ -82,7 +85,7 @@ pipeline {
 
     post {
         always {
-            echo 'Publishing test reports and archiving results'
+            echo 'Archiving test results'
 
             archiveArtifacts(
                 artifacts: 'test-results/**, allure-results/**',
@@ -90,11 +93,18 @@ pipeline {
                 fingerprint: true
             )
 
-            allure(
-                includeProperties: false,
-                jdk: '',
-                results: [[path: 'allure-results']]
-            )
+            script {
+                if (fileExists('allure-results')) {
+                    echo 'Generating Allure report'
+
+                    allure(
+                        includeProperties: false,
+                        results: [[path: 'allure-results']]
+                    )
+                } else {
+                    echo 'No Allure results found. Skipping report generation.'
+                }
+            }
         }
 
         success {
@@ -102,7 +112,7 @@ pipeline {
         }
 
         failure {
-            echo 'Playwright Pipeline failed. Check the test results and Console Output.'
+            echo 'Playwright Pipeline failed. Check Console Output.'
         }
 
         unstable {
