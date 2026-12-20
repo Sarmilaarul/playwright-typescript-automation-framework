@@ -31,37 +31,68 @@ await expect(finaltotalprice).toBe(cartprice);
 console.log(finaltotalprice);
 })
 
-test("TC:6 -Verify total for multiple products",async({productspage,cartpage,costsummarypage,cartCleanup })=>{
-    let sum=0;
-for (const data of testdata) {
-        await productspage.gotoproductsPage();
-        const productDetails = await productspage.productFind(data.productName);
+test("TC:6 - Verify total for multiple products", async ({
+    productspage,
+    cartpage,
+    costsummarypage,
+    cartCleanup
+}) => {
+
+    let sum = 0;
+
+    // Step 1: Add all products to cart
+    await productspage.gotoproductsPage();
+
+    for (const data of testdata) {
+
+        const productDetails =
+            await productspage.productFind(data.productName);
+
         if (!productDetails) {
-            throw new Error(`Product details not found for ${data.productName}`);
+            throw new Error(
+                `Product details not found for ${data.productName}`
+            );
         }
-        await expect(productDetails.productName).toBe(data.productName);
+
+        await expect(productDetails.productName)
+            .toBe(data.productName);
+
         await productspage.addtoCart(productDetails.card);
-        await productspage.gotoCartpage();
-        await cartpage.checkout();
-        const product = await cartpage.getbyProductname(data.productName);
-        await expect(product).toBeVisible();
-        const productPrice = await costsummarypage.priceCheck(product);
-        const numericPrice = Number(productPrice?.replace(/\D/g, ""));
-
-       const quantityText = await (await costsummarypage.quantitycheck(product)).innerText();
-       const quantity = Number(quantityText.trim());
-
-       const allproductPrice = numericPrice;
-       sum += allproductPrice;
-        
     }
+
+    // Step 2: Navigate to cart and checkout once
+    await productspage.gotoCartpage();
+
+    await cartpage.checkout();
+
+    // Step 3: Calculate the total of all products
+    for (const data of testdata) {
+
+        const product =await cartpage.getbyProductname(data.productName);
+        await expect(product).toBeVisible();
+        const productPrice =await costsummarypage.priceCheck(product);
+        const numericPrice =Number(productPrice?.replace(/[^\d]/g, ""));
+        const quantityText =await (await costsummarypage.quantitycheck(product)).innerText();
+        const quantity = Number(quantityText.trim());
+        const lineTotal = numericPrice * quantity;
+        sum += lineTotal;
+        console.log(
+            `${data.productName}: ${numericPrice} x ${quantity} = ${lineTotal}`
+        );
+    }
+
     const total = await costsummarypage.totalPrice();
+    const expectedTotal =Number(total?.replace(/[^\d]/g, ""));
+    console.log("Calculated total:", sum);
+    console.log("Application total:", expectedTotal);
 
-    const expectedTotal = Number(total?.replace("Rs.", "").replace(/,/g, "").trim());
+    await expect(
+        sum,
+        "Total price validation passed"
+    ).toBe(expectedTotal);
 
-await expect(sum, "Total price validation passed").toBe(expectedTotal);
-    
-})
+});
+
 
 test("TC:7-Remove one item from a multi-item cart",async({productspage,cartpage,costsummarypage,cartCleanup })=>{
     let sum=0;
