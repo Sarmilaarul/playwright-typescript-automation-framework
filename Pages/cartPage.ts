@@ -52,17 +52,20 @@ async checkout(){
  await this.checkoutbutton.click();
 }
 
+
 async clearCart() {
     await this.page.goto('/view_cart');
 
     while (await this.deleteButton.count() > 0) {
+
+        const currentCount = await this.deleteButton.count();
+
         await this.deleteButton.first().click();
 
-        await expect(this.deleteButton).toHaveCount(
-            await this.deleteButton.count() - 1
-        );
+        await expect(this.deleteButton).toHaveCount(currentCount - 1);
     }
 
     await expect(this.emptyerrormsg).toBeVisible();
 }
+
 }

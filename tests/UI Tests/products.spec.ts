@@ -43,26 +43,38 @@ const cartDetails = await cartpage.getProductRow(expproductName);
     await expect(cartDetails.quantity).toHaveText("1");
 });
 
-test("TC:3 - Add multiple different products to cart", async ({productspage,cartpage,cartCleanup}) => {
+
+test("TC:3 - Add multiple different products to cart", async ({productspage, cartpage,cartCleanup}) => {
+
+
+    await productspage.gotoproductsPage();
+
     for (const data of testdata) {
-        await productspage.gotoproductsPage();
         const productDetails = await productspage.productFind(data.productName);
         if (!productDetails) {
             throw new Error(`Product details not found for ${data.productName}`);
         }
+
         await productspage.addtoCart(productDetails.card);
-        await productspage.gotoCartpage();
-const product = await cartpage.getbyProductname(data.productName);
+    }
 
-await expect(product).toBeVisible();
-await expect(product.locator('.cart_description'))
-    .toContainText(data.productName);
 
-await expect(product.locator('.cart_price')).toBeVisible();
+    await productspage.gotoCartpage();
+    for (const data of testdata) {
 
-await expect(product.locator('.cart_quantity')).toHaveText("1");
+        const product = await cartpage.getbyProductname(data.productName);
+
+        await expect(product).toBeVisible();
+
+        await expect(product.locator('.cart_description'))
+            .toContainText(data.productName);
+
+        await expect(product.locator('.cart_price')).toBeVisible();
+
+        await expect(product.locator('.cart_quantity')).toHaveText("1");
     }
 });
+
 
 test("TC:4-Verify product quantity before adding to cart",async({productspage,productdetails,cartpage,cartCleanup})=>{
 
