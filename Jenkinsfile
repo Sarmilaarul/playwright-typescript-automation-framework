@@ -29,12 +29,25 @@ pipeline {
             }
         }
 
+        stage('Clean Previous Test Results') {
+            steps {
+                echo 'Cleaning previous execution results'
+
+                bat '''
+                    if exist allure-results rmdir /s /q allure-results
+                    if exist test-results rmdir /s /q test-results
+                    if exist playwright-report rmdir /s /q playwright-report
+                '''
+            }
+        }
+
         stage('Install Dependencies') {
             steps {
                 echo 'Installing project dependencies'
                 bat 'npm ci'
             }
         }
+
 
         stage('Install Playwright Browsers') {
             steps {
@@ -46,6 +59,7 @@ pipeline {
         stage('Execute Playwright Tests') {
             steps {
                 script {
+
                     echo "Selected test suite: ${params.TEST_SUITE}"
 
                     withCredentials([
@@ -59,23 +73,35 @@ pipeline {
                         )
                     ]) {
 
-                        if (params.TEST_SUITE == 'regression') {
-                            bat 'npx playwright test'
+                        catchError(
+                            buildResult: 'FAILURE',
+                            stageResult: 'FAILURE'
+                        ) {
 
-                        } else if (params.TEST_SUITE == 'chrome') {
-                            bat 'npx playwright test --project="UI Tests"'
+                            if (params.TEST_SUITE == 'regression') {
 
-                        } else if (params.TEST_SUITE == 'firefox') {
-                            bat 'npx playwright test --project=firefox'
+                                bat 'npx playwright test'
 
-                        } else if (params.TEST_SUITE == 'webkit') {
-                            bat 'npx playwright test --project=webkit'
+                            } else if (params.TEST_SUITE == 'chrome') {
 
-                        } else if (params.TEST_SUITE == 'api') {
-                            bat 'npx playwright test --project="API Tests"'
+                                bat 'npx playwright test --project="UI Tests"'
 
-                        } else {
-                            error "Invalid test suite: ${params.TEST_SUITE}"
+                            } else if (params.TEST_SUITE == 'firefox') {
+
+                                bat 'npx playwright test --project=firefox'
+
+                            } else if (params.TEST_SUITE == 'webkit') {
+
+                                bat 'npx playwright test --project=webkit'
+
+                            } else if (params.TEST_SUITE == 'api') {
+
+                                bat 'npx playwright test --project="API Tests"'
+
+                            } else {
+
+                                error "Invalid test suite: ${params.TEST_SUITE}"
+                            }
                         }
                     }
                 }
@@ -84,25 +110,31 @@ pipeline {
     }
 
     post {
-        always {
-            echo 'Archiving test results'
 
+        always {
+
+            echo 'Processing Playwright test results'
             archiveArtifacts(
-                artifacts: 'test-results/**, allure-results/**',
+                artifacts: 'test-results/**, allure-results/**, playwright-report/**',
                 allowEmptyArchive: true,
                 fingerprint: true
             )
 
             script {
                 if (fileExists('allure-results')) {
+
                     echo 'Generating Allure report'
 
                     allure(
                         includeProperties: false,
                         results: [[path: 'allure-results']]
                     )
+
+                    echo 'Allure report generated successfully'
+
                 } else {
-                    echo 'No Allure results found. Skipping report generation.'
+
+                    echo 'Allure results directory not found'
                 }
             }
         }
@@ -112,7 +144,7 @@ pipeline {
         }
 
         failure {
-            echo 'Playwright Pipeline failed. Check Console Output.'
+            echo 'Playwright Pipeline failed. Check Console Output and Allure Report.'
         }
 
         unstable {

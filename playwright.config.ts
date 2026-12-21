@@ -14,10 +14,10 @@ export default defineConfig({
 
   workers: 1,//workers: process.env.CI ? 1 : 4,
 
-  reporter: [
-  ['list'],
-  ['allure-playwright']
-  //'html'
+ reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+    ['allure-playwright']
 ],
 
   use: {
