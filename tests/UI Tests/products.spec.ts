@@ -76,23 +76,31 @@ test("TC:3 - Add multiple different products to cart", async ({productspage, car
 });
 
 
-test("TC:4-Verify product quantity before adding to cart",async({productspage,productdetails,cartpage,cartCleanup})=>{
+
+test("TC:4 - Verify product quantity before adding to cart", async ({productspage,productdetails,cartpage,cartCleanup}) => {
 
     await productspage.gotoproductsPage();
+
     const productDetails = await productspage.productFind(expproductName);
+
     if (!productDetails) {
         throw new Error(`Product details not found for ${expproductName}`);
     }
-    const card = productDetails.card;
-    await productspage.gotoviewProductpage(card);
-    await expect(productdetails.quantity).toBeEditable();
-    await productdetails.increaseQuantity("2");
-    await productdetails.gotoCart();
-    const cartDetails=await cartpage.cartCheck();
-    const cartQuantity =  cartDetails.quantity;
-    await expect(cartQuantity).toBeVisible();
-    await expect(cartQuantity).toHaveText("2");  
-})
 
+    const card = productDetails.card;
+
+    await productspage.gotoviewProductpage(card);
+
+    await expect(productdetails.quantity).toBeEditable();
+
+    await productdetails.increaseQuantity("2");
+
+    await productdetails.gotoCart();
+
+    const cartDetails = await cartpage.getProductRow(expproductName);
+
+    await expect(cartDetails.quantity).toBeVisible();
+    await expect(cartDetails.quantity).toHaveText("2");
+});
 
 

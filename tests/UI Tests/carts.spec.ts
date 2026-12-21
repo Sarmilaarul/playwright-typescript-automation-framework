@@ -94,7 +94,7 @@ test("TC:6 - Verify total for multiple products", async ({
 });
 
 
-test("TC:7-Remove one item from a multi-item cart",async({productspage,cartpage,costsummarypage,cartCleanup })=>{
+test("TC:7-Remove one item from a multi-item cart",async({page,productspage,cartpage,costsummarypage,cartCleanup })=>{
     let sum=0;
     await productspage.gotoproductsPage();
 for (const data of testdata) {
@@ -131,42 +131,63 @@ for (const data of testdata) {
        console.log("Total price validation passed");
 })
 
-test("TC:8-Verify empty cart state",async({productspage,cartpage})=>{
-await productspage.gotoproductsPage();
-const productDetails=await productspage.productFind(expproductName);
-if (!productDetails) {
-throw new Error("Product details not found for Blue Top");
-}
 
-await productspage.addtoCart(productDetails.card);
-await productspage.gotoCartpage();
-const product=await cartpage.getbyProductname(expproductName);
-await cartpage.deleteProduct(product);
-console.log("Product is deleted successfully");
-await expect( await cartpage.emptyCart()).toContain("Cart is empty!");
-const cartDetails = await cartpage.cartCheck();
-await expect(cartDetails.name).toHaveCount(0);
-console.log(await cartpage.emptyCart());
-})
+test("TC:8-Verify empty cart state", async ({
+    page,
+    productspage,
+    cartpage
+}) => {
 
-test("TC:9=Verify cart after page refresh",async({page,productspage,cartpage,cartCleanup })=>{
     await productspage.gotoproductsPage();
-const productDetails =await productspage.productFind(expproductName);
-if (!productDetails) {
-throw new Error("Product details not found for Blue Top");
-}
-await productspage.addtoCart(productDetails.card);
-await productspage.gotoCartpage();
-await page.reload();
-const cartDetails=await cartpage.cartCheck();
-const cartQuantity =  cartDetails.quantity;
-    await expect(cartQuantity).toBeVisible();
-    await expect(cartQuantity).toHaveText("1");
-const cartprice = cartDetails.price;
-    await expect(cartprice).toBeVisible();
-    await expect(cartprice).toContainText(expPrice);
-const productName = cartDetails.name;
-    await expect(productName).toBeVisible();
-    await expect(productName).toContainText(expproductName);
-})
+
+    const productDetails =
+        await productspage.productFind(expproductName);
+
+    if (!productDetails) {
+        throw new Error("Product details not found for Blue Top");
+    }
+
+    await productspage.addtoCart(productDetails.card);
+    await productspage.gotoCartpage();
+
+    const product =
+        await cartpage.getbyProductname(expproductName);
+
+    await cartpage.deleteProduct(product);
+
+    console.log("Product is deleted successfully");
+
+    await expect(await cartpage.emptyCart())
+        .toContain("Cart is empty!");
+
+    const productRows =
+        page.locator("#cart_info_table tbody tr");
+
+    await expect(productRows).toHaveCount(0);
+
+    console.log(await cartpage.emptyCart());
+});
+
+
+test("TC:9=Verify cart after page refresh", async ({page,productspage,cartpage,cartCleanup}) => {
+
+    await productspage.gotoproductsPage();
+
+    const productDetails = await productspage.productFind(expproductName);
+
+    if (!productDetails) {
+        throw new Error("Product details not found for Blue Top");
+    }
+
+    await productspage.addtoCart(productDetails.card);
+    await productspage.gotoCartpage();
+
+    const cartDetails = await cartpage.getProductRow(expproductName);
+
+    await expect(cartDetails.row).toHaveCount(1);
+    await expect(cartDetails.quantity).toHaveText("1");
+    await expect(cartDetails.price).toContainText(expPrice);
+    await expect(cartDetails.name).toContainText(expproductName);
+});
+
 

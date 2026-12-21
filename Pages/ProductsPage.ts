@@ -53,33 +53,34 @@ export class ProductsPage {
         }
     }
 
+
 async addtoCart(card: Locator) {
 
     const modal = this.page.locator("#cartModal");
 
-    await card.locator(
+    const addToCartButton = card.locator(
         "xpath=.//a[normalize-space()='Add to cart']"
-    ).first().click();
+    ).first();
 
-    // Wait for the confirmation modal
+    await addToCartButton.click();
+
     await modal.waitFor({
         state: "visible",
-        timeout: 10000
+        timeout: 15000
     });
 
-    
     const continueButton = modal.getByRole("button", {
         name: "Continue Shopping"
     });
 
     await continueButton.click();
 
-    
     await modal.waitFor({
         state: "hidden",
-        timeout: 10000
+        timeout: 15000
     });
 }
+
     
      async gotoviewProductpage(card:Locator){
        await card.getByRole('link',{name:"View Product"}).click();

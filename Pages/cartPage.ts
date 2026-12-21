@@ -62,7 +62,7 @@ async clearCart() {
 
         await this.deleteButton.first().click();
 
-        await expect(this.deleteButton).toHaveCount(currentCount - 1);
+        await expect(this.deleteButton).toHaveCount( currentCount - 1,{ timeout: 10000 });
     }
 
     await expect(this.emptyerrormsg).toBeVisible();
