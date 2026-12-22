@@ -83,7 +83,15 @@ async addtoCart(card: Locator) {
 
     
      async gotoviewProductpage(card:Locator){
-       await card.getByRole('link',{name:"View Product"}).click();
+       const viewProductLink = card.locator('a[href*="/product_details/"]');
+       await viewProductLink.waitFor({ state: 'attached', timeout: 15000 });
+
+       const href = await viewProductLink.getAttribute('href');
+       if (!href) {
+           throw new Error('Product details link not found');
+       }
+
+       await this.page.goto(new URL(href, this.page.url()).toString());
      }
     
     async gotoCartpage(){
