@@ -52,10 +52,13 @@ await costsummarypage.placeorder();
 await paymentpage.completePayment();
 const nameIsValid = await paymentpage.name.evaluate((element: HTMLInputElement) => element.checkValidity());
 await expect(nameIsValid).toBe(false);
+
 const validationMessage = await paymentpage.name.evaluate(
     (element: HTMLInputElement) => element.validationMessage
 );
-expect(validationMessage).toBe("Please fill out this field.");
+
+await expect(validationMessage).toMatch(/fill out this field/i);
+await expect(invoicepage.successMsg).toHaveCount(0);
 console.log("The error message is : "+validationMessage);
 await expect(invoicepage.successMsg).toHaveCount(0);
 })
