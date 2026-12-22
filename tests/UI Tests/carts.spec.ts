@@ -120,12 +120,18 @@ for (const data of testdata) {
     }
         const product = await cartpage.getbyProductname(data.productName);
      const productPrice =  await costsummarypage.priceCheck(product);
-        const allproductPrice = (Number(productPrice?.replace(/[^\d.]/g, '')));
-        sum +=allproductPrice;
+        const allproductPrice = Number(
+            productPrice?.match(/[\d]+(?:\.\d+)?/)?.[0] ?? 0
+        );
+        const quantityText = await costsummarypage.quantitycheck(product);
+        const quantity = Number((await quantityText.innerText()).trim());
+        sum += allproductPrice * quantity;
     }
      const total = await costsummarypage.totalPrice();
 
-    const expectedTotal = Number(total?.replace(/[^\d.]/g, ''));
+    const expectedTotal = Number(
+        total?.match(/[\d]+(?:\.\d+)?/)?.[0] ?? 0
+    );
 
        await expect(sum).toBe(expectedTotal);
        console.log("Total price validation passed");

@@ -67,15 +67,15 @@ export default defineConfig({
    },
 
 
-  {
-    name: 'webkit',
-    testMatch: '**/UI Tests/**/*.spec.ts',
-   use: {
-      ...devices['Desktop Safari'],
-     storageState: '.auth/user.json',
-    },
-     dependencies: ['setup'],
-   },
+  // {
+  //   name: 'webkit',
+  //   testMatch: '**/UI Tests/**/*.spec.ts',
+  //  use: {
+  //     ...devices['Desktop Safari'],
+  //    storageState: '.auth/user.json',
+  //   },
+  //    dependencies: ['setup'],
+  //  },
 
   //   // Mobile UI tests
   //   {

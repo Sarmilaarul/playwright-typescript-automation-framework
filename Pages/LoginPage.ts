@@ -29,16 +29,14 @@ async loginDetails(emailaddress: string, password: string) {
 
     await this.loginButton.click();
 
-    await this.page.waitForLoadState('domcontentloaded');
+    await this.page.waitForLoadState('networkidle');
 
     const errorMessage = this.page.getByText(
         'Your email or password is incorrect!'
     );
 
     if (await errorMessage.isVisible().catch(() => false)) {
-        console.log('LOGIN FAILED: Invalid email or password');
-    } else {
-        console.log('Login submitted. Checking authentication status...');
+        throw new Error('Login failed: Invalid email or password');
     }
 }
 }

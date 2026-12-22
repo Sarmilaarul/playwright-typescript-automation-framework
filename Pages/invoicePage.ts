@@ -1,4 +1,4 @@
-import { Page, Locator } from "@playwright/test";
+import { expect, Page, Locator } from "@playwright/test";
 
 export class invoicePage{
     page:Page;
@@ -7,12 +7,20 @@ export class invoicePage{
 
     constructor(page:Page){
         this.page=page;
-        this.successMsg = page.locator("//section[@id='form']/div/div/div/p");
+        this.successMsg = page.getByText(
+            'Congratulations! Your order has been confirmed!',
+            { exact: false }
+        );
         this.downloadButton = page.getByText("Download Invoice");
     }
  
  async getSuccessmsg(){
     return this.successMsg;
+ }
+
+ async waitForConfirmation(){
+     await this.page.waitForURL(/\/payment_done/);
+     await expect(this.successMsg).toBeVisible();
  }
 
  async downloadInvoice(){

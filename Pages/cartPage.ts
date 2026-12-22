@@ -57,15 +57,15 @@ async clearCart() {
     await this.page.goto('/view_cart');
 
     while (await this.deleteButton.count() > 0) {
-
         const currentCount = await this.deleteButton.count();
 
         await this.deleteButton.first().click();
+        await expect(this.deleteButton).toHaveCount(currentCount - 1);
 
-        await expect(this.deleteButton).toHaveCount( currentCount - 1,{ timeout: 10000 });
+        await this.page.waitForLoadState('domcontentloaded');
     }
 
-    await expect(this.emptyerrormsg).toBeVisible();
+    await expect(this.deleteButton).toHaveCount(0);
 }
 
 }

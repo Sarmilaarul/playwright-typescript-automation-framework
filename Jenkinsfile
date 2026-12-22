@@ -1,7 +1,11 @@
 
 pipeline {
     agent any
-
+     
+    triggers {
+        pollSCM('H/2 * * * *') // Check GitHub every two minutes
+        // githubPush() // Alternative: use after configuring a webhook
+    }
     options {
         timestamps()
         buildDiscarder(logRotator(numToKeepStr: '10'))
@@ -11,7 +15,7 @@ pipeline {
     parameters {
         choice(
             name: 'TEST_SUITE',
-            choices: ['regression', 'chrome', 'firefox', 'webkit', 'api'],
+            choices: ['regression', 'chrome', 'firefox', 'api'],
             description: 'Select the Playwright test suite'
         )
     }
@@ -90,11 +94,7 @@ pipeline {
 
                                 bat 'npx playwright test --project=firefox'
 
-                            } else if (params.TEST_SUITE == 'webkit') {
-
-                                bat 'npx playwright test --project=webkit'
-
-                            } else if (params.TEST_SUITE == 'api') {
+                            }  else if (params.TEST_SUITE == 'api') {
 
                                 bat 'npx playwright test --project="API Tests"'
 

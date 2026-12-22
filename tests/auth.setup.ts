@@ -6,10 +6,7 @@ setup("Storing authentication state", async ({ browser }) => {
 
     const email = process.env.TEST_USER_EMAIL;
     const password = process.env.TEST_USER_PASSWORD;
-console.log('Email configured:', !!email);
-console.log('Password configured:', !!password);
-console.log('Email length:', email?.length);
-console.log('Password length:', password?.length);
+
     if (!email || !password) {
         throw new Error(
             'Please configure TEST_USER_EMAIL and TEST_USER_PASSWORD.'
@@ -27,8 +24,8 @@ console.log('Password length:', password?.length);
     await loginpage.gotoLoginpage();
     await loginpage.loginDetails(email, password);
 
-    await expect(page.locator('header'))
-        .toContainText('Logged in as');
+    const loggedInText = page.getByText(/Logged in as/i);
+    await expect(loggedInText).toBeVisible();
 
     await context.storageState({
         path: '.auth/user.json'

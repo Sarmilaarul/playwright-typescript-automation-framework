@@ -17,6 +17,7 @@ type Myfixtures = {
     invoicepage: invoicePage;
     productdetails: productDetailspage;
     cartCleanup: void;
+    addProductsToCart: (productNames: string[]) => Promise<void>;
 };
 
 export const test = base.extend<Myfixtures>({
@@ -49,13 +50,35 @@ export const test = base.extend<Myfixtures>({
         await use(new invoicePage(page));
     },
 
-cartCleanup: async ({ page }, use) => {
+    addProductsToCart: async ({ page, productspage }, use) => {
+        await use(async (productNames: string[]) => {
+            await productspage.gotoproductsPage();
+
+            for (const productName of productNames) {
+                const productDetails =
+                    await productspage.productFind(productName);
+
+                if (!productDetails) {
+                    throw new Error(
+                        `Product details not found for ${productName}`
+                    );
+                }
+
+                await productspage.addtoCart(productDetails.card);
+            }
+        });
+    },
+
+    cartCleanup: async ({ page }, use) => {
     const cartpage = new cartPage(page);
+
+    // Clean existing cart before the test
+    await cartpage.clearCart();
 
     await use();
 
+    // Clean cart after the test
     await cartpage.clearCart();
 },
 });
-
 export { expect };

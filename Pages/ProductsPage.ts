@@ -22,35 +22,16 @@ export class ProductsPage {
     }
 
     async productFind(productName: string) {
+        const card = this.page
+            .locator('.product-image-wrapper')
+            .filter({ has: this.page.getByText(productName, { exact: true }) })
+            .first();
 
-        const size = await this.products.count();
+        await card.waitFor({ state: 'visible' });
 
-        let productFound = false; 
+        const price = await card.getByText(/Rs\./).first().innerText();
 
-        for (let i = 0; i < size; i++) {
-
-            const actualProduct =
-                await this.products.nth(i).textContent();
-
-            if (actualProduct?.trim() == productName) {
-
-                console.log("Product found: " + productName);
-
-                productFound = true; 
-
-                const card = this.products.nth(i).locator(
-                    "xpath=ancestor::div[contains(@class,'product-image-wrapper')]" );
-                const price = await card.getByText("Rs").first().innerText();
-                console.log("The price is ="+price);
-                return {card,price,productName};
-               
-                
-            }
-            
-        }
-       if (!productFound) {
-            throw new Error(`Product not found: ${productName}`);
-        }
+        return { card, price, productName };
     }
 
 
@@ -64,10 +45,7 @@ async addtoCart(card: Locator) {
 
     await addToCartButton.click();
 
-    await modal.waitFor({
-        state: "visible",
-        timeout: 15000
-    });
+    await modal.waitFor({ state: "visible" });
 
     const continueButton = modal.getByRole("button", {
         name: "Continue Shopping"
@@ -75,17 +53,12 @@ async addtoCart(card: Locator) {
 
     await continueButton.click();
 
-    await modal.waitFor({
-        state: "hidden",
-        timeout: 15000
-    });
+    await modal.waitFor({ state: "hidden" });
 }
 
     
      async gotoviewProductpage(card:Locator){
        const viewProductLink = card.locator('a[href*="/product_details/"]');
-       await viewProductLink.waitFor({ state: 'attached', timeout: 15000 });
-
        const href = await viewProductLink.getAttribute('href');
        if (!href) {
            throw new Error('Product details link not found');

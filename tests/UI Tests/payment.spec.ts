@@ -1,26 +1,12 @@
 import { expect } from '@playwright/test';
 import { test } from '../../Fixtures/baseTest';
-import { readExcel } from '../../Utils/excelutils';
 import { orderTestData } from '../../test-data/orderTestData';
 
-let expproductName ="Blue Top";
-let expPrice= "Rs. 500";
 let productsArray =["Blue Top","Men Tshirt"];
-interface ProductTestData {
-    productName: string;
-}
-const testdata = readExcel("productdata.xlsx","Products") as ProductTestData[];
 
 
-test("TC:10-Submit payment with valid card details",async({productspage,cartpage,costsummarypage,paymentpage,invoicepage})=>{
-await productspage.gotoproductsPage();
-for(const data of productsArray){
-const productDetails=await productspage.productFind(data);
-if (!productDetails) {
-throw new Error(`Product details not found for ${data}`);
-}
-await productspage.addtoCart(productDetails.card);
-}
+test("TC:10-Submit payment with valid card details",async({productspage,cartpage,costsummarypage,paymentpage,invoicepage,addProductsToCart})=>{
+await addProductsToCart(productsArray);
 await productspage.gotoCartpage();
 await cartpage.checkout();
 await costsummarypage.placeorder();
@@ -32,20 +18,13 @@ await expect(paymentpage.name).toBeVisible();
     await expect(paymentpage.payButton).toBeEnabled();
 
     await paymentpage.paymentDetails(orderTestData.payment);
+    const confirmation = invoicepage.waitForConfirmation();
     await paymentpage.completePayment();
-    await expect(invoicepage.successMsg).toContainText('Congratulations! Your order has been confirmed!' );
-    console.log(await (invoicepage.successMsg).textContent());
+    await confirmation;
 })
 
-test("TC:11-Submit payment with empty required fields",async({productspage,cartpage,costsummarypage,paymentpage,invoicepage,cartCleanup })=>{
-   await productspage.gotoproductsPage();
-for(const data of productsArray){
-const productDetails=await productspage.productFind(data);
-if (!productDetails) {
-throw new Error(`Product details not found for ${data}`);
-}
-await productspage.addtoCart(productDetails.card);
-}
+test("TC:11-Submit payment with empty required fields",async({page,productspage,cartpage,costsummarypage,paymentpage,invoicepage,cartCleanup,addProductsToCart })=>{
+await addProductsToCart(productsArray);
 await productspage.gotoCartpage();
 await cartpage.checkout();
 await costsummarypage.placeorder(); 
@@ -58,7 +37,7 @@ const validationMessage = await paymentpage.name.evaluate(
 );
 
 await expect(validationMessage).toMatch(/fill out this field/i);
-await expect(invoicepage.successMsg).toHaveCount(0);
-console.log("The error message is : "+validationMessage);
-await expect(invoicepage.successMsg).toHaveCount(0);
+await expect(paymentpage.name).toBeVisible();
+await expect(invoicepage.successMsg).toBeHidden();
+await expect(page).not.toHaveURL(/\/payment_done/);
 })

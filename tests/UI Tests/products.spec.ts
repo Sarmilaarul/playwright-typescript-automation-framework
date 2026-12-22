@@ -91,8 +91,8 @@ test("TC:4 - Verify product quantity before adding to cart", async ({productspag
 
     await productspage.gotoviewProductpage(card);
 
-    await expect(productdetails.quantity).toBeVisible({ timeout: 15000 });
-    await expect(productdetails.quantity).toBeEditable({ timeout: 15000 });
+    await expect(productdetails.quantity).toBeVisible();
+    await expect(productdetails.quantity).toBeEditable();
 
     await productdetails.increaseQuantity("2");
 

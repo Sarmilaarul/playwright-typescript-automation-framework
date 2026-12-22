@@ -3,27 +3,25 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": 
-  {
+  "scripts": {
     "test": "playwright test",
-  "test:headed": "playwright test --headed",
-  "test:list": "playwright test --list",
-
-  "test:ui-chrome": "playwright test --project=\"UI Tests\"",
-  "test:ui-firefox": "playwright test --project=firefox",
-  "test:ui-webkit": "playwright test --project=webkit",
-
-  "test:api": "playwright test --project=\"API Tests\"",
-
-  "report": "playwright show-report",
-  "allure:generate": "allure generate ./allure-results --clean",
-  "allure:open": "allure open ./allure-report"
+    "test:headed": "playwright test --headed",
+    "test:list": "playwright test --list",
+    "test:ui-chrome": "playwright test --project=\"UI Tests\"",
+    "test:ui-firefox": "playwright test --project=firefox",
+    "test:ui-webkit": "playwright test --project=webkit",
+    "test:api": "playwright test --project=\"API Tests\"",
+    "report": "playwright show-report",
+    "allure:generate": "allure generate ./allure-results --clean",
+    "allure:open": "allure open ./allure-report"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
+    "@azure/identity": "^4.14.1",
+    "@azure/playwright": "^1.1.6",
     "@playwright/test": "^1.64.1",
     "@types/node": "^26.6.12",
     "allure": "^3.34.1",
