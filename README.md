@@ -1,1 +1,1 @@
-Testing automatic Jenkins build trigger through GitHub-webhook
+Testing automatic Jenkins build trigger through GitHub webhook
