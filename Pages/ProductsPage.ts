@@ -18,7 +18,8 @@ export class ProductsPage {
     }
 
     async gotoproductsPage(){
-    await this.page.goto("https://automationexercise.com/products");
+    await this.page.goto('/products');
+    await this.page.waitForLoadState('domcontentloaded');
     }
 
     async productFind(productName: string) {
@@ -69,6 +70,10 @@ async addtoCart(card: Locator) {
     
     async gotoCartpage(){
     await this.cartPage.click();
+    await Promise.race([
+        this.page.locator('#cart_info_table').waitFor({ state: 'visible' }),
+        this.page.locator('#empty_cart').waitFor({ state: 'visible' }),
+    ]);
 }
 
 }

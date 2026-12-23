@@ -29,13 +29,16 @@ async loginDetails(emailaddress: string, password: string) {
 
     await this.loginButton.click();
 
-    await this.page.waitForLoadState('networkidle');
-
     const errorMessage = this.page.getByText(
         'Your email or password is incorrect!'
     );
 
-    if (await errorMessage.isVisible().catch(() => false)) {
+    await Promise.race([
+        this.page.locator('a[href="/logout"]').waitFor({ state: 'visible' }),
+        errorMessage.waitFor({ state: 'visible' }),
+    ]);
+
+    if (await errorMessage.isVisible()) {
         throw new Error('Login failed: Invalid email or password');
     }
 }

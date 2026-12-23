@@ -41,7 +41,10 @@ async getProductRow(productName: string) {
 }
 
 async deleteProduct(product:Locator){
- await product.locator(".cart_quantity_delete").click();
+ await Promise.all([
+     this.page.waitForLoadState('domcontentloaded'),
+     product.locator(".cart_quantity_delete").click()
+ ]);
 }
 
 async emptyCart(){
@@ -49,20 +52,41 @@ async emptyCart(){
     
 }
 async checkout(){
- await this.checkoutbutton.click();
+await this.checkoutbutton.click();
+await this.page
+    .getByText('Place Order', { exact: true })
+    .waitFor({ state: 'visible' });
 }
 
 
 async clearCart() {
     await this.page.goto('/view_cart');
+    await this.page.waitForLoadState('domcontentloaded');
 
-    while (await this.deleteButton.count() > 0) {
+    for (let attempt = 0; attempt < 20; attempt++) {
+        if (await this.deleteButton.count() === 0) {
+            break;
+        }
+
         const currentCount = await this.deleteButton.count();
+        const deleteButton = this.deleteButton.first();
 
-        await this.deleteButton.first().click();
-        await expect(this.deleteButton).toHaveCount(currentCount - 1);
+        await Promise.all([
+            this.page.waitForLoadState('domcontentloaded'),
+            deleteButton.click()
+        ]);
 
-        await this.page.waitForLoadState('domcontentloaded');
+        await expect(this.deleteButton).toHaveCount(currentCount - 1, { timeout: 10000 });
+
+        if (await this.deleteButton.count() === 0) {
+            await this.page.waitForLoadState('domcontentloaded');
+            break;
+        }
+
+        if (await this.deleteButton.count() >= currentCount) {
+            await this.page.reload();
+            await this.page.waitForLoadState('domcontentloaded');
+        }
     }
 
     await expect(this.deleteButton).toHaveCount(0);

@@ -10,9 +10,15 @@ export default defineConfig({
 
   forbidOnly: !!process.env.CI,
 
-  retries: process.env.CI ? 2 : 1,
+  retries: process.env.CI ? 1 : 1,
 
   workers: 1,//workers: process.env.CI ? 1 : 4,
+
+  timeout: process.env.CI ? 60_000 : 30_000,
+
+  expect: {
+    timeout: process.env.CI ? 10_000 : 5_000,
+  },
 
  reporter: [
     ['list'],
@@ -25,6 +31,8 @@ export default defineConfig({
     headless: true,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    actionTimeout: process.env.CI ? 30_000 : 15_000,
+    navigationTimeout: process.env.CI ? 45_000 : 30_000,
   },
 
   projects: [
@@ -62,6 +70,7 @@ export default defineConfig({
    use: {
     ...devices['Desktop Firefox'],
    storageState: '.auth/user.json',
+   ignoreHTTPSErrors: true,
   },
    dependencies: ['setup'],
    },

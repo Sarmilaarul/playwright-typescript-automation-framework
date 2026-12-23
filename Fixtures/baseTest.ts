@@ -51,6 +51,10 @@ export const test = base.extend<Myfixtures>({
     },
 
     addProductsToCart: async ({ page, productspage }, use) => {
+        const cartpage = new cartPage(page);
+
+        await cartpage.clearCart();
+
         await use(async (productNames: string[]) => {
             await productspage.gotoproductsPage();
 
@@ -67,18 +71,16 @@ export const test = base.extend<Myfixtures>({
                 await productspage.addtoCart(productDetails.card);
             }
         });
+
+        await cartpage.clearCart();
     },
 
-    cartCleanup: async ({ page }, use) => {
-    const cartpage = new cartPage(page);
+    cartCleanup: [async ({ page }, use) => {
+        const cartpage = new cartPage(page);
 
-    // Clean existing cart before the test
-    await cartpage.clearCart();
-
-    await use();
-
-    // Clean cart after the test
-    await cartpage.clearCart();
-},
+        await cartpage.clearCart();
+        await use();
+        await cartpage.clearCart();
+    }, { auto: true }],
 });
 export { expect };

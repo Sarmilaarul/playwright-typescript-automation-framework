@@ -24,8 +24,7 @@ setup("Storing authentication state", async ({ browser }) => {
     await loginpage.gotoLoginpage();
     await loginpage.loginDetails(email, password);
 
-    const loggedInText = page.getByText(/Logged in as/i);
-    await expect(loggedInText).toBeVisible();
+    await expect(page.locator('a[href="/logout"]')).toBeVisible();
 
     await context.storageState({
         path: '.auth/user.json'

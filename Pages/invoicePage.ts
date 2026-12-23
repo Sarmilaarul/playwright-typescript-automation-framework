@@ -19,8 +19,8 @@ export class invoicePage{
  }
 
  async waitForConfirmation(){
-     await this.page.waitForURL(/\/payment_done/);
      await expect(this.successMsg).toBeVisible();
+     await expect(this.downloadButton).toBeVisible();
  }
 
  async downloadInvoice(){

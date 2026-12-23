@@ -25,6 +25,8 @@ async increaseQuantity(num:string){
 
 async gotoCart(){
     await this.addtoCart.click();
-    await this.viewCart.click({timeout:4000});
+    await this.page.locator('#cartModal').waitFor({ state: 'visible' });
+    await this.viewCart.waitFor({ state: 'visible' });
+    await this.viewCart.click();
 }
 }

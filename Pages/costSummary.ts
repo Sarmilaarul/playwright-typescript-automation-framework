@@ -36,5 +36,8 @@ export class costSummary extends basepage{
 
     async placeorder(){
         await this.placeOrderbutton.click();
+        await this.page
+            .locator("input[data-qa='name-on-card']")
+            .waitFor({ state: 'visible' });
     }
 }
