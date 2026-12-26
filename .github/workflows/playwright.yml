@@ -57,10 +57,23 @@ jobs:
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
 
-      # Step 6: Execute selected Playwright suite
+      # Step 6: Validate UI credentials
+      - name: Validate Test Credentials
+        if: env.TEST_SUITE != 'api'
+        run: |
+          if [ -z "$TEST_USER_EMAIL" ]; then
+            echo "TEST_USER_EMAIL is missing from GitHub Secrets."
+            exit 1
+          fi
+
+          if [ -z "$TEST_USER_PASSWORD" ]; then
+            echo "TEST_USER_PASSWORD is missing from GitHub Secrets."
+            exit 1
+          fi
+
+      # Step 7: Execute selected Playwright suite
       - name: Run Playwright Tests
         id: run-tests
-        continue-on-error: true
         run: |
           echo "Selected test suite: $TEST_SUITE"
 
@@ -83,7 +96,7 @@ jobs:
               ;;
           esac
 
-      # Step 7: Generate Allure report
+      # Step 8: Generate Allure report
       - name: Generate Allure Report
         if: always()
         run: |
@@ -93,10 +106,10 @@ jobs:
             echo "Allure results directory not found"
           fi
 
-      # Step 8: Upload test results and reports
+      # Step 9: Upload test results and reports
       - name: Upload Playwright Artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: playwright-test-results
           path: |
@@ -106,12 +119,3 @@ jobs:
             playwright-report/
           if-no-files-found: warn
           retention-days: 14
-
-      # Step 9: Return the Playwright test result
-      - name: Check Playwright Test Result
-        if: always()
-        run: |
-          if [ "${{ steps.run-tests.outcome }}" = "failure" ]; then
-            echo "Playwright tests failed. Check the console output and uploaded reports."
-            exit 1
-          fi
