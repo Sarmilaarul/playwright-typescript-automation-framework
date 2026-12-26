@@ -1,6 +1,6 @@
 
 import { test, expect } from "@playwright/test";
-import loginData from "../../test-data/loginData.json";
+import loginData from "../../test-data/logindata.json";
 import { request } from "node:http";
 
 const { validuser, invaliduser } = loginData;
