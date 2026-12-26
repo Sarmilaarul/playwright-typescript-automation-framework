@@ -7,6 +7,17 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      test_suite:
+        description: 'Select the Playwright test suite'
+        required: true
+        default: regression
+        type: choice
+        options:
+          - regression
+          - chrome
+          - firefox
+          - api
 
 jobs:
   playwright-tests:
@@ -16,9 +27,10 @@ jobs:
 
     env:
       CI: true
-      BASE_URL: ${{ vars.BASE_URL }}
+      BASE_URL: ${{ vars.BASE_URL || 'https://automationexercise.com' }}
       TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
       TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+      TEST_SUITE: ${{ github.event.inputs.test_suite || 'regression' }}
 
     steps:
       # Step 1: Checkout repository
@@ -32,27 +44,74 @@ jobs:
           node-version: 24
           cache: npm
 
-      # Step 3: Install dependencies
+      # Step 3: Clean previous test results
+      - name: Clean Previous Test Results
+        run: |
+          rm -rf allure-results allure-report test-results playwright-report
+
+      # Step 4: Install dependencies
       - name: Install Dependencies
         run: npm ci
 
-      # Step 4: Install Playwright browsers
+      # Step 5: Install Playwright browsers
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
 
-      # Step 5: Execute complete Playwright suite
+      # Step 6: Execute selected Playwright suite
       - name: Run Playwright Tests
-        run: npx playwright test --workers=1
+        id: run-tests
+        continue-on-error: true
+        run: |
+          echo "Selected test suite: $TEST_SUITE"
 
-      # Step 6: Upload test results and reports
+          case "$TEST_SUITE" in
+            regression)
+              npx playwright test --workers=1
+              ;;
+            chrome)
+              npx playwright test --project="UI Tests" --workers=1
+              ;;
+            firefox)
+              npx playwright test --project=firefox --workers=1
+              ;;
+            api)
+              npx playwright test --project="API Tests" --workers=1
+              ;;
+            *)
+              echo "Invalid test suite: $TEST_SUITE"
+              exit 1
+              ;;
+          esac
+
+      # Step 7: Generate Allure report
+      - name: Generate Allure Report
+        if: always()
+        run: |
+          if [ -d "allure-results" ]; then
+            npm run allure:generate
+          else
+            echo "Allure results directory not found"
+          fi
+
+      # Step 8: Upload test results and reports
       - name: Upload Playwright Artifacts
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v4
         with:
           name: playwright-test-results
           path: |
             test-results/
             allure-results/
+            allure-report/
             playwright-report/
           if-no-files-found: warn
           retention-days: 14
+
+      # Step 9: Return the Playwright test result
+      - name: Check Playwright Test Result
+        if: always()
+        run: |
+          if [ "${{ steps.run-tests.outcome }}" = "failure" ]; then
+            echo "Playwright tests failed. Check the console output and uploaded reports."
+            exit 1
+          fi
